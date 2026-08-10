@@ -1,4 +1,4 @@
-# Agent To AuthN/AuthZ (A2AA)
+# Agent To AuthN/AuthZ (A2A2)
 
 A high security Python library for OAuth2 and OpenID Connect (OIDC) authentication with JWT token validation designed to support machine-to-machine (M2M) authentication and to work with any Identity Provider (IdP) that implements OAuth2/OIDC standards.
 
@@ -139,7 +139,7 @@ payload = client.validate_token(
 
 ## 🔧 Environment Variables
 
-The AgentAuth library uses several environment variables for configuration.
+The A2A2 library uses several environment variables for configuration.
 
 
 
