@@ -1,4 +1,4 @@
-# AgentAuth Security Guide
+# A2A2 Security Guide
 
 > **📝 Documentation Note**: This document uses `https://test.issuer.com` as a dummy URL for examples only. All tests use mock data and do not require any external IdP endpoints or network access.
 
