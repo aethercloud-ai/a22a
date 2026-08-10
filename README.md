@@ -18,11 +18,11 @@ AgentAuth provides significantly stronger security compared to the standard Auth
 - **Caching**: Intelligent caching of tokens and JWKS for performance
 - **Standalone Functions**: Utility functions for specific use cases
 
-## 🔒 AgentAuth vs. Authlib
+## 🔒 A2A2 vs. Authlib
 
 | Library | Strengths | Weaknesses |
 |--------------|-----------------|-----------------|
-| **AgentAuth** | Enterprise-grade security, comprehensive protection | Narrow scope (OAuth2/OIDC client only) |
+| **A2A2** | Enterprise-grade security, comprehensive protection | Narrow scope (OAuth2/OIDC client only) |
 | **Authlib** | Standard OAuth/OIDC implementation | Limited security features, no advanced protection |
 
 ### 🎯 Security Comparison
