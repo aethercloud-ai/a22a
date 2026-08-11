@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Setup script for AgentAuth package
+Setup script for a22a package
 
-AgentAuth is a comprehensive Python library for OAuth2 and OpenID Connect (OIDC) 
+a22a is a comprehensive Python library for OAuth2 and OpenID Connect (OIDC) 
 authentication with JWT token validation. This library supports machine-to-machine 
 (M2M) authentication and works with any Identity Provider (IdP) that implements 
 OAuth2/OIDC standards.
