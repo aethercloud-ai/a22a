@@ -1,4 +1,4 @@
-# Agent To AuthN/AuthZ (A2A2)
+# Agent To AuthN/AuthZ (a22a)
 
 A high security Python library for OAuth2 and OpenID Connect (OIDC) authentication with JWT token validation designed to support machine-to-machine (M2M) authentication and to work with any Identity Provider (IdP) that implements OAuth2/OIDC standards.
 
@@ -18,11 +18,11 @@ AgentAuth provides significantly stronger security compared to the standard Auth
 - **Caching**: Intelligent caching of tokens and JWKS for performance
 - **Standalone Functions**: Utility functions for specific use cases
 
-## 🔒 A2A2 vs. Authlib
+## 🔒 a22a vs. Authlib
 
 | Library | Strengths | Weaknesses |
 |--------------|-----------------|-----------------|
-| **A2A2** | Enterprise-grade security, comprehensive protection | Narrow scope (OAuth2/OIDC client only) |
+| **a22a** | Enterprise-grade security, comprehensive protection | Narrow scope (OAuth2/OIDC client only) |
 | **Authlib** | Standard OAuth/OIDC implementation | Limited security features, no advanced protection |
 
 ### 🎯 Security Comparison
@@ -139,7 +139,7 @@ payload = client.validate_token(
 
 ## 🔧 Environment Variables
 
-The A2A2 library uses several environment variables for configuration.
+The a22a library uses several environment variables for configuration.
 
 
 
