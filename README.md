@@ -10,9 +10,9 @@ a22a covers three deployment scenarios:
 - **Agents under IdP trust agreements**: agents run under different IdPs that trust each other, and each agent accepts tokens only from the issuers it trusts.
 - **Computer Use**: an agent operates a web browser, usually on behalf of a person. Agent-to-agent authentication doesn't use browser flows, but a22a supports them for this case.
 
-Current support: the client credentials grant, with client authentication by client secret, signed JWT (`private_key_jwt`) or TLS client certificate; validation of tokens from the client's own IdP and from configured trusted issuers. Token exchange, cross-domain identity chaining, and browser and device flows aren't implemented yet.
+a22a is at version 0.0.1. It supports the client credentials grant, with client authentication by client secret, signed JWT (`private_key_jwt`) or TLS client certificate, and validates tokens from the client's own IdP and from configured trusted issuers. It isn't yet tested against each IdP. Token exchange, identity chaining across domains, and AAuth aren't built yet; see the [Roadmap](#-roadmap). Browser and device flows aren't implemented yet.
 
-a22a is intended to fully implement the recommendations and standards of Dick Hardt, editor of the OAuth 2.0 specification (RFC 6749) and author of the [AAuth Protocol Internet-Draft](https://datatracker.ietf.org/doc/html/draft-hardt-oauth-aauth-protocol). These recommendations are: a cryptographic identity for each agent; requests signed with HTTP Message Signatures (RFC 9421) instead of bearer tokens; explicit, verifiable delegation chains; and mission-scoped authorization, enforced at runtime, for what an agent may do. AAuth is an Internet-Draft, not yet a standard, and a22a doesn't implement it yet.
+a22a is intended to fully implement the recommendations and standards of Dick Hardt, editor of the OAuth 2.0 specification (RFC 6749) and author of the [AAuth Protocol Internet-Draft](https://datatracker.ietf.org/doc/html/draft-hardt-oauth-aauth-protocol). These recommendations are: a cryptographic identity for each agent; requests signed with HTTP Message Signatures (RFC 9421) instead of bearer tokens; explicit, verifiable delegation chains; and mission-scoped authorization, enforced at runtime, for what an agent may do. AAuth isn't a standard yet: the Internet-Draft has moved to the OpenID Foundation AAuth Working Group, where it continues as AAuth Protocol 1.0.
 
 a22a provides significantly stronger security compared to the standard Authlib library. While Authlib offers broader OAuth/OIDC functionality, a22a delivers enterprise-grade security features that far exceed Authlib's basic security implementation.
 
@@ -53,7 +53,7 @@ a22a provides significantly stronger security compared to the standard Authlib l
 
 ## 🌐 Standards Based IdPs
 
-a22a is designed to work with any IdP that implements OAuth2/OIDC standards; comprehensive testing against each IdP is pending. Example IdPs:
+a22a is designed to work with any IdP that implements OAuth2/OIDC standards. Example IdPs:
 
 | Example Identity Providers |
 |----------------------------|
@@ -63,6 +63,15 @@ a22a is designed to work with any IdP that implements OAuth2/OIDC standards; com
 | [Authentik](https://goauthentik.io/blog/2023-09-26-machine-to-machine-communication-in-authentik/) |
 | [GCP](https://developers.google.com/identity/protocols/oauth2/service-account) |
 | [Okta](https://developer.okta.com/docs/guides/client-credentials/main/) |
+
+## 🧭 Roadmap
+
+The roadmap items are listed in build order; each item builds on the items before it.
+
+1. **Testing against each IdP**: test a22a against each IdP listed in [Standards Based IdPs](#-standards-based-idps).
+2. **Token exchange**: [OAuth 2.0 Token Exchange (RFC 8693)](https://www.rfc-editor.org/rfc/rfc8693) defines how a client trades one security token for another at an authorization server's token endpoint, with the grant type `urn:ietf:params:oauth:grant-type:token-exchange`. The request carries a `subject_token`, which represents the party on whose behalf the new token is requested, and optionally an `actor_token`, which represents the acting party. In delegation, the issued token identifies both the subject and the actor, and its `act` claim (RFC 8693 Section 4.1) records the chain of actors; in impersonation, it identifies only the subject. Planned: token exchange requests, and validation of the delegation chain in the `act` claim.
+3. **Identity chaining across domains**: [OAuth Identity and Authorization Chaining Across Domains](https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-chaining/), an OAuth working group Internet-Draft, combines token exchange with the JWT authorization grant of [RFC 7523](https://www.rfc-editor.org/rfc/rfc7523). An agent uses token exchange to obtain a JWT authorization grant from the authorization server of its own trust domain, then presents that grant to the authorization server of another trust domain for an access token there. This carries an agent's identity and authorization across IdP trust agreements. It requires token exchange.
+4. **AAuth**: implement the AAuth recommendations listed in the introduction. Related IETF work in the [Workload Identity in Multi System Environments (WIMSE) working group](https://datatracker.ietf.org/wg/wimse/documents/) defines workload identifiers, workload credentials, and workload-to-workload authentication with HTTP Message Signatures or mutual TLS.
 
 ## 📦 Installation
 
