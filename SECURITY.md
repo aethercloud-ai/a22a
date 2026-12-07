@@ -4,7 +4,7 @@
 
 ## Overview
 
-This document outlines the security enhancements implemented in the AgentAuth library to protect sensitive data and prevent common attack vectors.
+This document outlines the security enhancements implemented in the a22a library to protect sensitive data and prevent common attack vectors.
 
 ### URL Conventions
 
@@ -14,7 +14,7 @@ Throughout this documentation, we use the following URL conventions:
 
 ## Security Features
 
-AgentAuth implements comprehensive security measures to protect sensitive data:
+a22a implements comprehensive security measures to protect sensitive data:
 
 ### **Sensitive Data Protection**
 - **JWT Payload Sanitization**: Sensitive claims in JWT payloads are automatically redacted
@@ -63,10 +63,10 @@ AgentAuth implements comprehensive security measures to protect sensitive data:
 - **Security Builder Pattern**: Type-safe security configuration using builder pattern
 - **Default Secure Settings**: Secure defaults for all configurations
 
-AgentAuth supports fine-grained security policy configuration using the SecurityBuilder pattern:
+a22a supports fine-grained security policy configuration using the SecurityBuilder pattern:
 
 ```python
-from agentauth.config.security_config import SecurityBuilder
+from a22a.config.security_config import SecurityBuilder
 
 # High-security policy
 high_security_config = (SecurityBuilder()
@@ -115,7 +115,7 @@ dev_security_config = (SecurityBuilder()
 - **Algorithm Confusion Protection**: Prevents algorithm confusion attacks
 - **Key Size Validation**: Ensures minimum key sizes (2048-bit RSA minimum)
 
-## 🔒 Using AgentAuth Security Features
+## 🔒 Using a22a Security Features
 
 ### 1. Enhanced Token Expiration Validation
 - **Problem**: Tokens without expiration claims can be used indefinitely, creating security risks
@@ -127,9 +127,9 @@ dev_security_config = (SecurityBuilder()
   - Expired tokens are automatically rejected
 - **Code Example**:
   ```python
-  from agentauth.core.client import OAuth2OIDCClient
-  from agentauth.config.client_config import ClientBuilder
-  from agentauth.config.security_config import SecurityBuilder
+  from a22a.core.client import OAuth2OIDCClient
+  from a22a.config.client_config import ClientBuilder
+  from a22a.config.security_config import SecurityBuilder
   
   # Create client with security enabled
   # Note: https://test.issuer.com is used as a dummy URL for documentation purposes only.
@@ -170,7 +170,7 @@ dev_security_config = (SecurityBuilder()
 - Dangerous host detection for SSRF prevention
 
 ```python
-from agentauth.security.components.input_sanitizer import InputSanitizer
+from a22a.security.components.input_sanitizer import InputSanitizer
 
 # Initialize sanitizer
 sanitizer = InputSanitizer()
@@ -197,7 +197,7 @@ client_id = sanitizer.sanitize_client_id("client_123")
 - Security violation logging
 
 ```python
-from agentauth.security.components.error_handler import SecureErrorHandler
+from a22a.security.components.error_handler import SecureErrorHandler
 
 # Initialize error handler
 error_handler = SecureErrorHandler(enable_debug=False)
@@ -231,7 +231,7 @@ except Exception as e:
 - Internal data: `confidential`, `restricted`, `internal`
 
 ```python
-from agentauth.security.components.audit_logger import SecurityAuditLogger
+from a22a.security.components.audit_logger import SecurityAuditLogger
 
 # Initialize audit logger
 audit_logger = SecurityAuditLogger(log_file="security_audit.log")
@@ -275,7 +275,7 @@ def sanitize_jwt_payload(self, payload: Dict[str, Any]) -> Dict[str, Any]:
 - CPU usage limits
 
 ```python
-from agentauth.security.components.resource_limiter import ResourceLimiter
+from a22a.security.components.resource_limiter import ResourceLimiter
 
 # Initialize resource limiter
 limiter = ResourceLimiter()
@@ -303,7 +303,7 @@ limiter.acquire_request_slot(client_id)
 - Security violation logging
 
 ```python
-from agentauth import SecurityAuditLogger
+from a22a import SecurityAuditLogger
 
 # Initialize audit logger
 audit_logger = SecurityAuditLogger(log_file="security_audit.log")
@@ -331,7 +331,7 @@ audit_logger.log_security_violation("injection_attempt", details)
 - Safe value checking
 
 ```python
-from agentauth.security.components.injection_protector import CodeInjectionProtector
+from a22a.security.components.injection_protector import CodeInjectionProtector
 
 # Initialize code injection protector
 protector = CodeInjectionProtector()
@@ -370,8 +370,8 @@ token = self._access_token_cache.get('access_token', '')
 - Anti-replay protection with nonces
 
 ```python
-from agentauth.security.authenticator import CryptographicAuthenticator
-from agentauth.utils.crypto import generate_secure_nonce
+from a22a.security.authenticator import CryptographicAuthenticator
+from a22a.utils.crypto import generate_secure_nonce
 
 # Initialize authenticator
 auth = CryptographicAuthenticator()
@@ -394,15 +394,15 @@ is_valid = auth.verify_hmac_token(auth_token, "client_id_123")
 - Rate limiting integration
 
 ```python
-from agentauth.core.client import OAuth2OIDCClient
-from agentauth.config.client_config import ClientBuilder
-from agentauth.config.security_config import SecurityBuilder
+from a22a.core.client import OAuth2OIDCClient
+from a22a.config.client_config import ClientBuilder
+from a22a.config.security_config import SecurityBuilder
 
 # Create security configuration
 security_config = SecurityBuilder().with_security_enabled(True).build()
 
 # Create client configuration
-  # Environment variables can override these settings (e.g., AGENTAUTH_IDP_BASE_URL)
+  # Environment variables can override these settings (e.g., A22A_IDP_BASE_URL)
   # Note: https://your-idp.example.com is a placeholder - use your actual IdP URL
   client_config = ClientBuilder().with_idp("Your Identity Provider", "https://your-idp.example.com").with_credentials("your-client-id", "your-client-secret").with_security(security_config).build()
 
@@ -427,7 +427,7 @@ payload = client.validate_token(
 - Reused nonces are rejected
 
 ```python
-from agentauth.utils.crypto import generate_secure_nonce
+from a22a.utils.crypto import generate_secure_nonce
 
 # Generate nonce for token
 nonce = generate_secure_nonce()
@@ -463,7 +463,7 @@ header = {
 - Protection against downgrade attacks
 
 ```python
-from agentauth.security.components.http_client import SecureHTTPClient, verify_tls_version
+from a22a.security.components.http_client import SecureHTTPClient, verify_tls_version
 
 # Use secure HTTP client with TLS 1.3 preferred, TLS 1.2 fallback
 http_client = SecureHTTPClient(timeout=30, verify_ssl=True)
@@ -492,7 +492,7 @@ if verify_tls_version(response):
 - Secure connection logging and monitoring
 
 ```python
-from agentauth.utils.crypto import secure_wipe_memory
+from a22a.utils.crypto import secure_wipe_memory
 
 # Securely wipe sensitive data
 sensitive_data = b"secret_token_data"
@@ -510,8 +510,8 @@ The `SecurityFramework` class provides a unified interface for all security comp
 #### Basic Usage
 
 ```python
-from agentauth.security.framework import SecurityFramework
-from agentauth.config.security_config import SecurityConfig
+from a22a.security.framework import SecurityFramework
+from a22a.config.security_config import SecurityConfig
 
 # Create security configuration
 security_config = SecurityConfig(
@@ -661,10 +661,10 @@ security.cleanup_expired_entries()
 #### Complete Security Workflow Example
 
 ```python
-from agentauth.security.framework import SecurityFramework
-from agentauth.config.security_config import SecurityConfig
-from agentauth.core.client import OAuth2OIDCClient
-from agentauth.config.client_config import ClientConfig
+from a22a.security.framework import SecurityFramework
+from a22a.config.security_config import SecurityConfig
+from a22a.core.client import OAuth2OIDCClient
+from a22a.config.client_config import ClientConfig
 
 # 1. Create security configuration
 security_config = SecurityConfig(
@@ -738,7 +738,7 @@ print(f"Security workflow completed. Active requests: {stats['active_requests']}
 #### Security Framework Configuration
 
 ```python
-from agentauth.config.security_config import SecurityBuilder
+from a22a.config.security_config import SecurityBuilder
 
 # High-security configuration
 high_security_config = (SecurityBuilder()
@@ -817,7 +817,7 @@ else:
 
 ```python
 # ✅ Good - Validate parameters
-from agentauth import validate_cryptographic_parameters
+from a22a import validate_cryptographic_parameters
 
 if validate_cryptographic_parameters(jwk):
     # Use key
@@ -833,7 +833,7 @@ else:
 
 ```python
 # ✅ Good - Use secure random
-from agentauth import generate_secure_nonce
+from a22a import generate_secure_nonce
 nonce = generate_secure_nonce()
 
 # ❌ Bad - Use predictable values
@@ -847,36 +847,36 @@ nonce = "static_nonce"  # Predictable
 #### Core Security Variables
 ```bash
 # Security framework control
-export AGENTAUTH_DISABLE_SECURITY=false  # Enable security features (default: false)
+export A22A_DISABLE_SECURITY=false  # Enable security features (default: false)
 
 # TLS/SSL configuration
-export AGENTAUTH_MIN_TLS_VERSION=TLSv1.3  # Minimum TLS version (default: TLSv1.2)
-export AGENTAUTH_VERIFY_SSL=true          # Enable SSL certificate verification (default: true)
-export AGENTAUTH_CERT_CHAIN=/path/to/certificate-chain.pem  # Certificate chain file
+export A22A_MIN_TLS_VERSION=TLSv1.3  # Minimum TLS version (default: TLSv1.2)
+export A22A_VERIFY_SSL=true          # Enable SSL certificate verification (default: true)
+export A22A_CERT_CHAIN=/path/to/certificate-chain.pem  # Certificate chain file
 
 # Rate limiting and resource protection
-export AGENTAUTH_RATE_LIMIT_PER_MINUTE=3000     # Max requests per minute (default: 3000)
-export AGENTAUTH_MAX_RESPONSE_SIZE=1048576      # Max response size in bytes (default: 1MB)
-export AGENTAUTH_MAX_PROCESSING_TIME=30         # Max processing time in seconds (default: 30)
-export AGENTAUTH_MAX_CONCURRENT_REQUESTS=10     # Max concurrent requests (default: 10)
-export AGENTAUTH_CERT_CHAIN=/path/to/certificate-chain.pem  # Certificate chain file
-export AGENTAUTH_JWKS_CACHE_TTL=3600            # JWKS cache TTL in seconds (default: 3600)
-export AGENTAUTH_TIMEOUT=30                     # HTTP request timeout in seconds (default: 30)
+export A22A_RATE_LIMIT_PER_MINUTE=3000     # Max requests per minute (default: 3000)
+export A22A_MAX_RESPONSE_SIZE=1048576      # Max response size in bytes (default: 1MB)
+export A22A_MAX_PROCESSING_TIME=30         # Max processing time in seconds (default: 30)
+export A22A_MAX_CONCURRENT_REQUESTS=10     # Max concurrent requests (default: 10)
+export A22A_CERT_CHAIN=/path/to/certificate-chain.pem  # Certificate chain file
+export A22A_JWKS_CACHE_TTL=3600            # JWKS cache TTL in seconds (default: 3600)
+export A22A_TIMEOUT=30                     # HTTP request timeout in seconds (default: 30)
 
 #### Audit and Logging Variables
 ```bash
 # Security audit logging
-export AGENTAUTH_AUDIT_LOG_FILE=/var/log/agentauth-audit.log  # Audit log file path
-export AGENTAUTH_ENABLE_DEBUG=false  # Enable debug mode for security components
+export A22A_AUDIT_LOG_FILE=/var/log/a22a-audit.log  # Audit log file path
+export A22A_ENABLE_DEBUG=false  # Enable debug mode for security components
 
 # Error handling and logging
-export AGENTAUTH_SANITIZE_ERROR_MESSAGES=true    # Sanitize error messages (default: true)
-export AGENTAUTH_LOG_ERROR_DETAILS=true          # Log detailed error information (default: true)
-export AGENTAUTH_ERROR_LOG_FILE=/var/log/agentauth-errors.log  # Error log file path
-export AGENTAUTH_GENERATE_ERROR_IDS=true         # Generate unique error IDs (default: true)
-export AGENTAUTH_REPORT_SECURITY_VIOLATIONS=true # Report security violations (default: true)
-export AGENTAUTH_NONCE_TTL=300                    # Nonce TTL in seconds (default: 300)
-export AGENTAUTH_MAX_AUTH_TOKEN_AGE=300           # Max auth token age in seconds (default: 300)
+export A22A_SANITIZE_ERROR_MESSAGES=true    # Sanitize error messages (default: true)
+export A22A_LOG_ERROR_DETAILS=true          # Log detailed error information (default: true)
+export A22A_ERROR_LOG_FILE=/var/log/a22a-errors.log  # Error log file path
+export A22A_GENERATE_ERROR_IDS=true         # Generate unique error IDs (default: true)
+export A22A_REPORT_SECURITY_VIOLATIONS=true # Report security violations (default: true)
+export A22A_NONCE_TTL=300                    # Nonce TTL in seconds (default: 300)
+export A22A_MAX_AUTH_TOKEN_AGE=300           # Max auth token age in seconds (default: 300)
 
 #### Testing
 
@@ -889,11 +889,11 @@ export AGENTAUTH_MAX_AUTH_TOKEN_AGE=300           # Max auth token age in second
 #### Important Notes
 ```bash
 # Token TTL configuration
-# AGENTAUTH_TOKEN_TTL removed - token TTL is managed per token via 'exp' claim
+# A22A_TOKEN_TTL removed - token TTL is managed per token via 'exp' claim
 # All tokens must have an 'exp' claim - tokens without expiration are rejected
 
 # Production vs Testing
-# Use AGENTAUTH_* variables for production
+# Use A22A_* variables for production
 # Tests use mock data and do not require any environment variables
 ```
 
@@ -907,9 +907,9 @@ SECURITY_CONFIG = {
     "rate_limit_per_minute": 3000,
     # "token_ttl" removed - token TTL is managed per token via 'exp' claim
     # Note: nonce_ttl and max_auth_token_age are internal configuration options
-    # Use AGENTAUTH_NONCE_TTL and AGENTAUTH_MAX_AUTH_TOKEN_AGE environment variables instead
-    "nonce_ttl": 300,  # Internal config - use AGENTAUTH_NONCE_TTL env var
-    "max_auth_token_age": 300  # Internal config - use AGENTAUTH_MAX_AUTH_TOKEN_AGE env var
+    # Use A22A_NONCE_TTL and A22A_MAX_AUTH_TOKEN_AGE environment variables instead
+    "nonce_ttl": 300,  # Internal config - use A22A_NONCE_TTL env var
+    "max_auth_token_age": 300  # Internal config - use A22A_MAX_AUTH_TOKEN_AGE env var
 }
 ```
 
@@ -1062,7 +1062,7 @@ def test_security_hardening():
 ```python
 # Test transport security features
 def test_transport_security():
-    from agentauth import SecureHTTPClient, verify_tls_version
+    from a22a import SecureHTTPClient, verify_tls_version
     
     # Use mock endpoint for testing
     base_url = "https://test.issuer.com"
@@ -1091,7 +1091,7 @@ def test_transport_security():
 # Monitor security events
 import logging
 
-security_logger = logging.getLogger('agentauth.security')
+security_logger = logging.getLogger('a22a.security')
 security_logger.setLevel(logging.INFO)
 
 # Log security events
@@ -1106,7 +1106,7 @@ security_logger.info('TLS 1.2 fallback used')
 
 ## 📋 Security Checklist
 
-- [ ] Security features enabled by default (set `AGENTAUTH_DISABLE_SECURITY=true` to disable)
+- [ ] Security features enabled by default (set `A22A_DISABLE_SECURITY=true` to disable)
 - [ ] Use authentication tokens for library access
 - [ ] Implement rate limiting
 - [ ] All tokens must have `exp` (expiration) claims
@@ -1146,7 +1146,7 @@ audit_logger.sensitive_jwt_claims.extend(['custom_field', 'internal_data'])
 
 **Secure JWT Payload Access**:
 ```python
-from agentauth import OAuth2OIDCClient
+from a22a import OAuth2OIDCClient
 
 client = OAuth2OIDCClient(
     idp_name="Secure IdP",
@@ -1163,7 +1163,7 @@ print(token_info['payload'])  # Safe to log
 
 **Audit Logging**:
 ```python
-from agentauth import SecurityAuditLogger
+from a22a import SecurityAuditLogger
 
 audit_logger = SecurityAuditLogger(log_file="security_audit.log")
 
@@ -1218,7 +1218,7 @@ This implementation helps with compliance requirements:
 
 ### Security Features Demonstration
 
-See `examples/security_example.py` for a comprehensive demonstration of AgentAuth's security features including:
+See `examples/security_example.py` for a comprehensive demonstration of a22a's security features including:
 
 - **Cryptographic Authentication**: HMAC token generation and verification
 - **Rate Limiting**: Built-in rate limiting with DoS protection

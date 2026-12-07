@@ -236,11 +236,11 @@ class TestUtilities:
     @staticmethod
     def create_mock_client():
         """Create a mock OAuth2OIDCClient instance."""
-        from agentauth.core.client import OAuth2OIDCClient
-        from agentauth.config.client_config import ClientConfig
+        from a22a.core.client import OAuth2OIDCClient
+        from a22a.config.client_config import ClientConfig
         
         # We need to patch the OIDC discovery to avoid actual HTTP calls
-        with patch('agentauth.core.requests.get') as mock_get:
+        with patch('a22a.core.requests.get') as mock_get:
             mock_response = Mock()
             mock_response.json.return_value = TestData.MOCK_OIDC_CONFIG
             mock_response.raise_for_status.return_value = None

@@ -10,7 +10,6 @@ import sys
 import os
 import argparse
 import unittest
-import subprocess
 from pathlib import Path
 
 
@@ -30,8 +29,8 @@ def run_basic_tests(verbosity=2, pattern=None):
     
     # Load test modules
     test_modules = [
-        'test_agentauth',
-        'test_agentauth_security',
+        'test_a22a',
+        'test_a22a_security',
     ]
     
     suite = unittest.TestSuite()
@@ -55,9 +54,8 @@ def run_with_coverage():
     try:
         import coverage
     except ImportError:
-        print("Coverage package not installed. Installing...")
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "coverage"])
-        import coverage
+        print("Coverage package not installed. Install it with: python3 -m pip install coverage")
+        return None
     
     print("Running tests with coverage...")
     
@@ -120,7 +118,7 @@ def run_performance_tests():
     
     # Import and run performance tests
     try:
-        from test_agentauth_lib_unit import TestIntegrationScenarios
+        from test_a22a_lib_unit import TestIntegrationScenarios
         
         suite = unittest.TestSuite()
         loader = unittest.TestLoader()
@@ -133,7 +131,7 @@ def run_performance_tests():
         ]
         
         for test_name in performance_tests:
-            test = loader.loadTestsFromName(f"test_agentauth_lib_unit.TestIntegrationScenarios.{test_name}")
+            test = loader.loadTestsFromName(f"test_a22a_lib_unit.TestIntegrationScenarios.{test_name}")
             suite.addTest(test)
         
         runner = unittest.TextTestRunner(verbosity=2)
@@ -153,7 +151,7 @@ def run_error_handling_tests():
     
     # Import and run error handling tests
     try:
-        from test_agentauth_lib_unit import (
+        from test_a22a_lib_unit import (
             TestOAuth2OIDCError,
             TestErrorMessages
         )

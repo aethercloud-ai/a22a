@@ -1,19 +1,32 @@
-# Agent To AuthN/AuthZ (a22a)
+# AI Agent Authentication and Authorization (a22a)
 
-A high security Python library for OAuth2 and OpenID Connect (OIDC) authentication with JWT token validation designed to support machine-to-machine (M2M) authentication and to work with any Identity Provider (IdP) that implements OAuth2/OIDC standards.
+a22a = AI Agent Authentication and Authorization (direct acronym AAAA = a22a).
 
-AgentAuth provides significantly stronger security compared to the standard Authlib library. While Authlib offers broader OAuth/OIDC functionality, AgentAuth delivers enterprise-grade security features that far exceed Authlib's basic security implementation.
+a22a is a high-security Python SDK for authentication and authorization between AI agents, including agents from different vendors that run under different Identity Providers (IdPs). It implements OAuth2 and OpenID Connect (OIDC) with JWT token validation, and works with any IdP that implements OAuth2/OIDC standards.
+
+a22a covers three deployment scenarios:
+
+- **Agents under one IdP**: a calling agent obtains a token from the shared IdP, and the called agent validates it.
+- **Agents under IdP trust agreements**: agents run under different IdPs that trust each other, and each agent accepts tokens only from the issuers it trusts.
+- **Computer Use**: an agent operates a web browser, usually on behalf of a person. Agent-to-agent authentication doesn't use browser flows, but a22a supports them for this case.
+
+Current support: the client credentials grant, with client authentication by client secret, signed JWT (`private_key_jwt`) or TLS client certificate; validation of tokens from the client's own IdP and from configured trusted issuers. Token exchange, cross-domain identity chaining, and browser and device flows aren't implemented yet.
+
+a22a is intended to fully implement the recommendations and standards of Dick Hardt, editor of the OAuth 2.0 specification (RFC 6749) and author of the [AAuth Protocol Internet-Draft](https://datatracker.ietf.org/doc/html/draft-hardt-oauth-aauth-protocol). These recommendations are: a cryptographic identity for each agent; requests signed with HTTP Message Signatures (RFC 9421) instead of bearer tokens; explicit, verifiable delegation chains; and mission-scoped authorization, enforced at runtime, for what an agent may do. AAuth is an Internet-Draft, not yet a standard, and a22a doesn't implement it yet.
+
+a22a provides significantly stronger security compared to the standard Authlib library. While Authlib offers broader OAuth/OIDC functionality, a22a delivers enterprise-grade security features that far exceed Authlib's basic security implementation.
 
 ## ✨ Features
 
-- **OAuth2/OIDC Client Credentials Flow**: Machine-to-machine authentication
+- **OAuth2/OIDC Client Credentials Flow**: Agent authentication with a client secret (`client_secret_post`, `client_secret_basic`), a signed JWT (`private_key_jwt`, including externally issued workload identity tokens), or a TLS client certificate (`tls_client_auth`, `self_signed_tls_client_auth`)
+- **Trusted Issuers**: Validates tokens from the client's own IdP and from configured trusted issuers, each against its own keys and allowed algorithms, and rejects tokens from any other issuer
 - **JWT Token Validation**: Validate access tokens, ID tokens, and custom JWTs
 - **Enhanced Security**: All tokens must have `exp` (expiration) claims
 - **Sensitive Data Protection**: Prevents logging of sensitive JWT payload data
 - **Audit Logging**: Comprehensive security event logging with data sanitization
 - **JWKS (JSON Web Key Set) Support**: Automatic discovery and caching of public keys using simple dictionary storage
 - **Security Documentation**: Comprehensive security guide with best practices
-- **Multi-IdP Support**: Works with any IdP implementing OAuth2/OIDC standards
+- **Standards-Based IdPs**: Works with any IdP implementing OAuth2/OIDC standards
 - **Comprehensive Error Handling**: Detailed error messages and logging
 - **Caching**: Intelligent caching of tokens and JWKS for performance
 - **Standalone Functions**: Utility functions for specific use cases
@@ -27,7 +40,7 @@ AgentAuth provides significantly stronger security compared to the standard Auth
 
 ### 🎯 Security Comparison
 
-| Security Feature | AgentAuth | Authlib |
+| Security Feature | a22a | Authlib |
 |------------------|-----------|---------|
 | **Transport Security** | ✅ TLS 1.3 preferred, TLS 1.2 fallback | ⚠️ Standard HTTPS |
 | **Input Validation** | ✅ Comprehensive sanitization, SSRF protection | ⚠️ Basic JWT validation |
@@ -40,6 +53,8 @@ AgentAuth provides significantly stronger security compared to the standard Auth
 
 ## 🌐 Standards Based IdPs
 
+a22a is designed to work with any IdP that implements OAuth2/OIDC standards; comprehensive testing against each IdP is pending. Example IdPs:
+
 | Example Identity Providers |
 |----------------------------|
 | [AWS](https://docs.aws.amazon.com/cognito/latest/developerguide/token-endpoint.html) |
@@ -49,23 +64,21 @@ AgentAuth provides significantly stronger security compared to the standard Auth
 | [GCP](https://developers.google.com/identity/protocols/oauth2/service-account) |
 | [Okta](https://developer.okta.com/docs/guides/client-credentials/main/) |
 
-Pending comprehensiove testing, the library should works with any IdP that implements OAuth2/OIDC standards, such as:
-
 ## 📦 Installation
 
 ### From Source
 
 ```bash
-git clone https://github.com/agentauth/agentauth.git
-cd agentauth
+git clone https://github.com/aethercloud-ai/a22a.git
+cd a22a
 pip install -e .
 ```
 
 ### Development Installation
 
 ```bash
-git clone https://github.com/agentauth/agentauth.git
-cd agentauth
+git clone https://github.com/aethercloud-ai/a22a.git
+cd a22a
 pip install -e ".[dev]"
 ```
 
@@ -75,13 +88,18 @@ pip install -e ".[dev]"
 
 ### Running Tests
 
+The package source is under `src/a22a/`.
+
+- pytest still reads the source folder directly. `pytest.ini` puts `src/` on the import path so tests run without an install. To have pytest test only the installed copy, remove the `pythonpath = src` line after running `pip install -e .`.
+- Other ways of running tests need the install. unittest, `python tests/run_tests.py` and the example scripts need `pip install -e .` first.
+
 ```bash
 # Run all tests
 python -m pytest tests/
 
 # Run specific test file
-python tests/test_agentauth.py
-python tests/test_agentauth_security.py
+python tests/test_a22a.py
+python tests/test_a22a_security.py
 
 # Run with verbose output
 python -m pytest tests/ -v
@@ -100,10 +118,10 @@ Throughout this documentation, we use the following URL conventions:
 ### Basic Usage
 
 ```python
-from agentauth.core.client import OAuth2OIDCClient
-from agentauth.config.client_config import ClientConfig, ClientBuilder
-from agentauth.config.security_config import SecurityConfig, SecurityBuilder
-from agentauth.security import AGENTAUTH_DISABLE_SECURITY
+from a22a.core.client import OAuth2OIDCClient
+from a22a.config.client_config import ClientConfig, ClientBuilder
+from a22a.config.security_config import SecurityConfig, SecurityBuilder
+from a22a.security import A22A_DISABLE_SECURITY
 
 # Create security configuration
 security_config = (SecurityBuilder()
@@ -114,7 +132,7 @@ security_config = (SecurityBuilder()
 
 # Create client configuration
 # Note: https://your-idp.example.com is a placeholder - use your actual IdP URL
-# In production, set AGENTAUTH_IDP_BASE_URL environment variable to override
+# In production, set A22A_IDP_BASE_URL environment variable to override
 client_config = (ClientBuilder()
                 .with_idp("Your Identity Provider", "https://your-idp.example.com")
                 .with_credentials("your-client-id", "your-client-secret")
@@ -148,34 +166,34 @@ The a22a library uses several environment variables for configuration.
 #### Core Configuration
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `AGENTAUTH_IDP_BASE_URL` | No | None | Base URL of your Identity Provider (overrides ClientConfig.idp_endpoint in production) |
-| `AGENTAUTH_TIMEOUT` | No | `30` | HTTP request timeout in seconds (overrides ClientConfig.timeout) |
-| `AGENTAUTH_JWKS_CACHE_TTL` | No | `3600` | JWKS cache time-to-live in seconds (overrides ClientConfig.jwks_cache_ttl) |
-| `AGENTAUTH_CERT_CHAIN` | No | None | Path to certificate chain file (overrides ClientConfig.cert_chain) |
+| `A22A_IDP_BASE_URL` | No | None | Base URL of your Identity Provider (overrides ClientConfig.idp_endpoint in production) |
+| `A22A_TIMEOUT` | No | `30` | HTTP request timeout in seconds (overrides ClientConfig.timeout) |
+| `A22A_JWKS_CACHE_TTL` | No | `3600` | JWKS cache time-to-live in seconds (overrides ClientConfig.jwks_cache_ttl) |
+| `A22A_CERT_CHAIN` | No | None | Path to certificate chain file (overrides ClientConfig.cert_chain) |
 
 #### Security Configuration
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `AGENTAUTH_DISABLE_SECURITY` | No | `false` | Disable security features (set to `true` to disable) |
-| `AGENTAUTH_RATE_LIMIT_PER_MINUTE` | No | `3000` | Maximum requests per minute for rate limiting |
-| `AGENTAUTH_MIN_TLS_VERSION` | No | `TLSv1.2` | Minimum TLS version (TLSv1.2, TLSv1.3) |
-| `AGENTAUTH_VERIFY_SSL` | No | `true` | Enable SSL certificate verification |
-| `AGENTAUTH_MAX_RESPONSE_SIZE` | No | `1048576` | Maximum response size in bytes (1MB) |
-| `AGENTAUTH_MAX_PROCESSING_TIME` | No | `30` | Maximum processing time in seconds |
-| `AGENTAUTH_MAX_CONCURRENT_REQUESTS` | No | `10` | Maximum concurrent requests |
-| `AGENTAUTH_AUDIT_LOG_FILE` | No | `None` | Path to audit log file |
-| `AGENTAUTH_ENABLE_DEBUG` | No | `false` | Enable debug mode for security components |
+| `A22A_DISABLE_SECURITY` | No | `false` | Disable security features (set to `true` to disable) |
+| `A22A_RATE_LIMIT_PER_MINUTE` | No | `3000` | Maximum requests per minute for rate limiting |
+| `A22A_MIN_TLS_VERSION` | No | `TLSv1.2` | Minimum TLS version (TLSv1.2, TLSv1.3) |
+| `A22A_VERIFY_SSL` | No | `true` | Enable SSL certificate verification |
+| `A22A_MAX_RESPONSE_SIZE` | No | `1048576` | Maximum response size in bytes (1MB) |
+| `A22A_MAX_PROCESSING_TIME` | No | `30` | Maximum processing time in seconds |
+| `A22A_MAX_CONCURRENT_REQUESTS` | No | `10` | Maximum concurrent requests |
+| `A22A_AUDIT_LOG_FILE` | No | `None` | Path to audit log file |
+| `A22A_ENABLE_DEBUG` | No | `false` | Enable debug mode for security components |
 
 #### Error Handling Configuration
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `AGENTAUTH_SANITIZE_ERROR_MESSAGES` | No | `true` | Sanitize error messages to prevent information disclosure |
-| `AGENTAUTH_LOG_ERROR_DETAILS` | No | `true` | Log detailed error information |
-| `AGENTAUTH_ERROR_LOG_FILE` | No | None | Path to error log file |
-| `AGENTAUTH_GENERATE_ERROR_IDS` | No | `true` | Generate unique error IDs for correlation |
-| `AGENTAUTH_REPORT_SECURITY_VIOLATIONS` | No | `true` | Report security violations to audit log |
-| `AGENTAUTH_NONCE_TTL` | No | `300` | Nonce time-to-live in seconds for anti-replay protection |
-| `AGENTAUTH_MAX_AUTH_TOKEN_AGE` | No | `300` | Maximum authentication token age in seconds |
+| `A22A_SANITIZE_ERROR_MESSAGES` | No | `true` | Sanitize error messages to prevent information disclosure |
+| `A22A_LOG_ERROR_DETAILS` | No | `true` | Log detailed error information |
+| `A22A_ERROR_LOG_FILE` | No | None | Path to error log file |
+| `A22A_GENERATE_ERROR_IDS` | No | `true` | Generate unique error IDs for correlation |
+| `A22A_REPORT_SECURITY_VIOLATIONS` | No | `true` | Report security violations to audit log |
+| `A22A_NONCE_TTL` | No | `300` | Nonce time-to-live in seconds for anti-replay protection |
+| `A22A_MAX_AUTH_TOKEN_AGE` | No | `300` | Maximum authentication token age in seconds |
 | `GOOGLE_CLOUD_CLIENT_ID` | No* | None | Google Cloud OAuth2 client ID (for Google Cloud examples) |
 | `GOOGLE_CLOUD_CLIENT_SECRET` | No* | None | Google Cloud OAuth2 client secret (for Google Cloud examples) |
 | `GOOGLE_CLOUD_PROJECT` | No* | None | Google Cloud project ID (for Google Cloud examples) |
@@ -200,15 +218,15 @@ The a22a library uses several environment variables for configuration.
 client_config = ClientBuilder().with_idp("My IdP", "https://hardcoded.example.com").build()
 
 # The environment variable will override it in production
-# export AGENTAUTH_IDP_BASE_URL="https://production.idp.com"
+# export A22A_IDP_BASE_URL="https://production.idp.com"
 # Result: client will use https://production.idp.com (not the hardcoded URL)
 ```
 
 ### Environment Variable Usage
 
 **For Production Applications**:
-- Use `AGENTAUTH_*` variables for configuration
-- Set `AGENTAUTH_IDP_BASE_URL` to override IdP endpoints
+- Use `A22A_*` variables for configuration
+- Set `A22A_IDP_BASE_URL` to override IdP endpoints
 - Configure security, timeouts, and logging variables as needed
 
 **For Testing**:
@@ -225,8 +243,8 @@ client_config = ClientBuilder().with_idp("My IdP", "https://hardcoded.example.co
 
 **Error Handling**: If an environment variable has an invalid value:
 ```python
-# This will raise ValueError if AGENTAUTH_TIMEOUT is not a valid integer
-export AGENTAUTH_TIMEOUT="invalid"
+# This will raise ValueError if A22A_TIMEOUT is not a valid integer
+export A22A_TIMEOUT="invalid"
 client_config = ClientBuilder().with_timeout(30).build()  # Fails during __post_init__()
 ```
 
@@ -239,23 +257,23 @@ client_config = ClientBuilder().with_timeout(30).build()  # Fails during __post_
 
 ```bash
 # Disable security features (not recommended for production)
-export AGENTAUTH_DISABLE_SECURITY=true
+export A22A_DISABLE_SECURITY=true
 
 # Configure rate limiting
-export AGENTAUTH_RATE_LIMIT_PER_MINUTE=5000
+export A22A_RATE_LIMIT_PER_MINUTE=5000
 
 # Configure TLS settings
-export AGENTAUTH_MIN_TLS_VERSION=TLSv1.3
-export AGENTAUTH_VERIFY_SSL=true
+export A22A_MIN_TLS_VERSION=TLSv1.3
+export A22A_VERIFY_SSL=true
 
 # Configure resource limits
-export AGENTAUTH_MAX_RESPONSE_SIZE=1048576  # 1MB
-export AGENTAUTH_MAX_PROCESSING_TIME=30     # 30 seconds
-export AGENTAUTH_MAX_CONCURRENT_REQUESTS=10 # 10 concurrent
+export A22A_MAX_RESPONSE_SIZE=1048576  # 1MB
+export A22A_MAX_PROCESSING_TIME=30     # 30 seconds
+export A22A_MAX_CONCURRENT_REQUESTS=10 # 10 concurrent
 
 # Configure audit logging
-export AGENTAUTH_AUDIT_LOG_FILE=/var/log/security.log
-export AGENTAUTH_ENABLE_DEBUG=false
+export A22A_AUDIT_LOG_FILE=/var/log/security.log
+export A22A_ENABLE_DEBUG=false
 ```
 
 ### Google Cloud Configuration
@@ -286,17 +304,19 @@ Configuration class for OAuth2/OIDC client settings.
 **Environment Variable Override**: After initialization, `ClientConfig` automatically checks for environment variables and overrides any matching configuration values. This happens in the `__post_init__()` method.
 
 ```python
-from agentauth.config.client_config import ClientConfig
+from a22a.config import ClientConfig, TrustedIssuer
 
 config = ClientConfig(
     idp_name="Your Identity Provider",
-    idp_endpoint="https://your-idp.example.com",  # Overridden by AGENTAUTH_IDP_BASE_URL if set
+    idp_endpoint="https://your-idp.example.com",  # Overridden by A22A_IDP_BASE_URL if set
     client_id="your-client-id",
     client_secret="your-client-secret",
     scope="your-required-scope",
-    timeout=30,  # Overridden by AGENTAUTH_TIMEOUT if set
-    jwks_cache_ttl=3600,  # Overridden by AGENTAUTH_JWKS_CACHE_TTL if set
-    cert_chain="/path/to/certificate-chain.pem"  # Overridden by AGENTAUTH_CERT_CHAIN if set
+    timeout=30,  # Overridden by A22A_TIMEOUT if set
+    jwks_cache_ttl=3600,  # Overridden by A22A_JWKS_CACHE_TTL if set
+    cert_chain="/path/to/certificate-chain.pem",  # Overridden by A22A_CERT_CHAIN if set
+    token_endpoint_auth_method="client_secret_post",  # See "Client authentication methods"
+    trusted_issuers=[TrustedIssuer("https://partner-idp.example.com")]  # See "Trusted issuers"
 )
 # Environment variables are automatically applied after initialization
 ```
@@ -308,20 +328,20 @@ Configuration class for security settings.
 **Environment Variable Override**: Like `ClientConfig`, `SecurityConfig` automatically applies environment variable overrides in `__post_init__()`.
 
 ```python
-from agentauth.config.security_config import SecurityConfig
+from a22a.config.security_config import SecurityConfig
 
 security_config = SecurityConfig(
-    enable_security=True,  # Overridden by AGENTAUTH_DISABLE_SECURITY (inverted logic)
+    enable_security=True,  # Overridden by A22A_DISABLE_SECURITY (inverted logic)
     max_token_length=8192,
     max_url_length=2048,
-    max_response_size=1024*1024,  # Overridden by AGENTAUTH_MAX_RESPONSE_SIZE
-    max_processing_time=30,  # Overridden by AGENTAUTH_MAX_PROCESSING_TIME
-    max_concurrent_requests=10,  # Overridden by AGENTAUTH_MAX_CONCURRENT_REQUESTS
-    rate_limit_per_minute=3000,  # Overridden by AGENTAUTH_RATE_LIMIT_PER_MINUTE
-    audit_log_file="/var/log/security.log",  # Overridden by AGENTAUTH_AUDIT_LOG_FILE
-    enable_debug=False,  # Overridden by AGENTAUTH_ENABLE_DEBUG
-    min_tls_version="TLSv1.2",  # Overridden by AGENTAUTH_MIN_TLS_VERSION
-    verify_ssl=True  # Overridden by AGENTAUTH_VERIFY_SSL
+    max_response_size=1024*1024,  # Overridden by A22A_MAX_RESPONSE_SIZE
+    max_processing_time=30,  # Overridden by A22A_MAX_PROCESSING_TIME
+    max_concurrent_requests=10,  # Overridden by A22A_MAX_CONCURRENT_REQUESTS
+    rate_limit_per_minute=3000,  # Overridden by A22A_RATE_LIMIT_PER_MINUTE
+    audit_log_file="/var/log/security.log",  # Overridden by A22A_AUDIT_LOG_FILE
+    enable_debug=False,  # Overridden by A22A_ENABLE_DEBUG
+    min_tls_version="TLSv1.2",  # Overridden by A22A_MIN_TLS_VERSION
+    verify_ssl=True  # Overridden by A22A_VERIFY_SSL
 )
 # Environment variables are automatically applied after initialization
 ```
@@ -333,15 +353,15 @@ Configuration class for error handling settings.
 **Environment Variable Override**: `ErrorConfig` also supports environment variable overrides in `__post_init__()`.
 
 ```python
-from agentauth.config.error_config import ErrorConfig
+from a22a.config.error_config import ErrorConfig
 
 error_config = ErrorConfig(
-    enable_debug=False,  # Overridden by AGENTAUTH_ENABLE_DEBUG
-    sanitize_error_messages=True,  # Overridden by AGENTAUTH_SANITIZE_ERROR_MESSAGES
-    log_error_details=True,  # Overridden by AGENTAUTH_LOG_ERROR_DETAILS
-    error_log_file="/var/log/errors.log",  # Overridden by AGENTAUTH_ERROR_LOG_FILE
-    generate_error_ids=True,  # Overridden by AGENTAUTH_GENERATE_ERROR_IDS
-    report_security_violations=True  # Overridden by AGENTAUTH_REPORT_SECURITY_VIOLATIONS
+    enable_debug=False,  # Overridden by A22A_ENABLE_DEBUG
+    sanitize_error_messages=True,  # Overridden by A22A_SANITIZE_ERROR_MESSAGES
+    log_error_details=True,  # Overridden by A22A_LOG_ERROR_DETAILS
+    error_log_file="/var/log/errors.log",  # Overridden by A22A_ERROR_LOG_FILE
+    generate_error_ids=True,  # Overridden by A22A_GENERATE_ERROR_IDS
+    report_security_violations=True  # Overridden by A22A_REPORT_SECURITY_VIOLATIONS
 )
 # Environment variables are automatically applied after initialization
 ```
@@ -353,27 +373,58 @@ error_config = ErrorConfig(
 Builder pattern for creating ClientConfig instances.
 
 ```python
-from agentauth.config.client_config import ClientBuilder
+from a22a.config.client_config import ClientBuilder
 
 # Environment variables can override any of these settings  
 # Note: https://your-idp.example.com is a placeholder - use your actual IdP URL
 client_config = (ClientBuilder()
-    .with_idp("Your Identity Provider", "https://your-idp.example.com")  # Can be overridden by AGENTAUTH_IDP_BASE_URL
+    .with_idp("Your Identity Provider", "https://your-idp.example.com")  # Can be overridden by A22A_IDP_BASE_URL
     .with_credentials("your-client-id", "your-client-secret")
     .with_scope("your-required-scope")
-    .with_timeout(30)  # Can be overridden by AGENTAUTH_TIMEOUT
-    .with_jwks_cache_ttl(3600)  # Can be overridden by AGENTAUTH_JWKS_CACHE_TTL
-    .with_cert_chain("/path/to/certificate-chain.pem")  # Can be overridden by AGENTAUTH_CERT_CHAIN
+    .with_timeout(30)  # Can be overridden by A22A_TIMEOUT
+    .with_jwks_cache_ttl(3600)  # Can be overridden by A22A_JWKS_CACHE_TTL
+    .with_cert_chain("/path/to/certificate-chain.pem")  # Can be overridden by A22A_CERT_CHAIN
     .with_security(security_config)
+    .with_trusted_issuer("https://partner-idp.example.com")  # Accept a partner IdP's tokens
     .build())
 ```
+
+#### Client authentication methods
+
+`ClientConfig.token_endpoint_auth_method` selects how the agent authenticates to the token endpoint. Each method needs the configuration shown.
+
+| Method | Standard | Configuration | Builder method |
+|---|---|---|---|
+| `client_secret_post` (default) | RFC 6749 section 2.3.1 | `client_secret` | `with_credentials` |
+| `client_secret_basic` | RFC 6749 section 2.3.1 | `client_secret` | `with_client_secret_basic` |
+| `private_key_jwt` | RFC 7523 section 2.2, OIDC Core section 9 | `private_key` (PEM), optional `private_key_id`, `private_key_algorithm` (default `RS256`) | `with_private_key_jwt` |
+| `private_key_jwt` with an externally issued assertion, such as a workload identity token | RFC 7523 section 2.2 | `client_assertion_provider`, a callable returning the assertion | `with_client_assertion_provider` |
+| `tls_client_auth`, `self_signed_tls_client_auth` | RFC 8705 section 2 | `tls_client_cert`, `tls_client_key` (file paths) | `with_mtls` |
+
+`OAuth2OIDCClient` rejects an unknown method, or a method missing its configuration, with `ValueError` at construction.
+
+#### Trusted issuers
+
+`OAuth2OIDCClient.validate_token` accepts a token only when its `iss` claim names the client's own IdP (the `issuer` in its discovery document) or a configured `TrustedIssuer`. Every other issuer is rejected with `SecurityError`, and the token is verified only against the keys of the issuer it names. Configure one entry per issuer for agents under IdP trust agreements; agents under one IdP need none.
+
+```python
+from a22a.config import TrustedIssuer
+
+TrustedIssuer(
+    issuer="https://partner-idp.example.com",  # Compared to 'iss' by exact match
+    jwks_uri=None,  # None reads jwks_uri from the issuer's discovery document
+    algorithms=("RS256", "ES256", "ES384", "ES512")  # Asymmetric algorithms only
+)
+```
+
+When `jwks_uri` is `None`, the discovery document's `issuer` must equal the configured issuer, otherwise the token is rejected.
 
 #### SecurityBuilder Class
 
 Builder pattern for creating SecurityConfig instances.
 
 ```python
-from agentauth.config.security_config import SecurityBuilder
+from a22a.config.security_config import SecurityBuilder
 
 security_config = (SecurityBuilder()
     .with_security_enabled(True)
@@ -391,7 +442,7 @@ security_config = (SecurityBuilder()
 Builder pattern for creating ErrorConfig instances.
 
 ```python
-from agentauth.config.error_config import ErrorConfigBuilder
+from a22a.config.error_config import ErrorConfigBuilder
 
 error_config = (ErrorConfigBuilder()
     .with_debug_enabled(False)
@@ -409,8 +460,8 @@ The main class for OAuth2/OIDC operations.
 #### Constructor
 
 ```python
-from agentauth.core.client import OAuth2OIDCClient
-from agentauth.config.client_config import ClientConfig
+from a22a.core.client import OAuth2OIDCClient
+from a22a.config.client_config import ClientConfig
 
 client = OAuth2OIDCClient(config: ClientConfig)
 ```
@@ -422,11 +473,11 @@ client = OAuth2OIDCClient(config: ClientConfig)
 
 ##### authenticate(force_refresh: bool = False, auth_token: Optional[str] = None) -> str
 
-Authenticate using OAuth2 client credentials flow and return access token.
+Authenticate using OAuth2 client credentials flow and return access token. The client authenticates to the token endpoint with the configured `token_endpoint_auth_method` (see [Client authentication methods](#client-authentication-methods)).
 
 **Parameters:**
 - `force_refresh`: Force token refresh even if cached token is still valid
-- `auth_token`: Optional authentication token for additional security
+- `auth_token`: Optional token checked for format before the request; it isn't sent to the IdP
 
 **Returns:**
 - Access token string
@@ -462,13 +513,13 @@ print(f"Retrieved {len(jwks.get('keys', []))} keys")
 
 ##### validate_token(token: str, token_type: str = 'access_token', audience: Optional[str] = None, issuer: Optional[str] = None, auth_token: Optional[str] = None) -> Dict
 
-Validate a JWT token and return its payload.
+Validate a JWT token and return its payload. The token's `iss` claim must name the client's own IdP or a configured trusted issuer (see [Trusted issuers](#trusted-issuers)); any other issuer is rejected with `SecurityError`.
 
 **Parameters:**
 - `token`: JWT token string
 - `token_type`: Type of token ('access_token', 'id_token', etc.)
 - `audience`: Expected audience (aud) claim
-- `issuer`: Expected issuer (iss) claim
+- `issuer`: Expected issuer (iss) claim; when given, the token's `iss` must equal it
 - `auth_token`: Optional authentication token for additional security
 
 **Returns:**
@@ -555,7 +606,7 @@ Discover OIDC configuration from an IdP endpoint.
 
 **Example:**
 ```python
-from agentauth.core.discovery import discover_oidc_config
+from a22a.core.discovery import discover_oidc_config
 
 config = discover_oidc_config("https://your-idp.example.com")
 print(f"Token endpoint: {config.get('token_endpoint')}")
@@ -575,7 +626,7 @@ Retrieve JWKS from a specified URI.
 
 **Example:**
 ```python
-from agentauth.core.discovery import retrieve_jwks
+from a22a.core.discovery import retrieve_jwks
 
 jwks = retrieve_jwks("https://your-idp.example.com/.well-known/jwks.json")
 print(f"Retrieved {len(jwks.get('keys', []))} keys")
@@ -593,7 +644,7 @@ Convert a JWK to PEM format (internal utility function).
 
 **Example:**
 ```python
-from agentauth.core.validation import _convert_jwk_to_pem_standalone
+from a22a.core.validation import _convert_jwk_to_pem_standalone
 
 pem_key = _convert_jwk_to_pem_standalone(jwk_data)
 ```
@@ -613,7 +664,7 @@ Validate JWT token signature using provided JWKS.
 
 **Example:**
 ```python
-from agentauth.core.validation import validate_token_signature
+from a22a.core.validation import validate_token_signature
 
 payload = validate_token_signature(
     token=access_token,
@@ -640,7 +691,7 @@ Validate multiple JWT token signatures using provided JWKS.
 
 **Example:**
 ```python
-from agentauth.core.validation import validate_multiple_token_signatures
+from a22a.core.validation import validate_multiple_token_signatures
 
 tokens = [
     {'token': token1, 'type': 'access_token'},
@@ -668,7 +719,7 @@ for result in results:
 Cryptographic authentication for library access.
 
 ```python
-from agentauth.security.authenticator import CryptographicAuthenticator
+from a22a.security.authenticator import CryptographicAuthenticator
 
 auth = CryptographicAuthenticator()
 
@@ -691,7 +742,7 @@ is_valid = auth.verify_nonce(nonce)
 Enhanced input validation and sanitization.
 
 ```python
-from agentauth.security.components.input_sanitizer import InputSanitizer
+from a22a.security.components.input_sanitizer import InputSanitizer
 
 sanitizer = InputSanitizer()
 
@@ -713,7 +764,7 @@ sanitized_jwk = sanitizer.sanitize_jwk(jwk_data)
 Resource limiting and DoS protection.
 
 ```python
-from agentauth.security.components.resource_limiter import ResourceLimiter
+from a22a.security.components.resource_limiter import ResourceLimiter
 
 limiter = ResourceLimiter()
 
@@ -738,7 +789,7 @@ stats = limiter.get_resource_usage_stats()
 Advanced security audit logging.
 
 ```python
-from agentauth.security.components.audit_logger import SecurityAuditLogger
+from a22a.security.components.audit_logger import SecurityAuditLogger
 
 audit_logger = SecurityAuditLogger(log_file="security_audit.log")
 
@@ -763,7 +814,7 @@ summary = audit_logger.get_audit_summary(time_window_minutes=60)
 Protection against code injection attacks.
 
 ```python
-from agentauth.security.components.injection_protector import CodeInjectionProtector
+from a22a.security.components.injection_protector import CodeInjectionProtector
 
 protector = CodeInjectionProtector()
 
@@ -793,7 +844,7 @@ allowed_key_types = protector.get_allowed_key_types()
 Secure error handling to prevent information disclosure.
 
 ```python
-from agentauth.security.components.error_handler import SecureErrorHandler
+from a22a.security.components.error_handler import SecureErrorHandler
 
 error_handler = SecureErrorHandler(enable_debug=False)
 
@@ -820,7 +871,7 @@ sanitized_exception = error_handler.sanitize_exception_for_logging(e)
 Secure HTTP client with TLS 1.3 preferred, TLS 1.2 fallback.
 
 ```python
-from agentauth.security.components.http_client import SecureHTTPClient, verify_tls_version
+from a22a.security.components.http_client import SecureHTTPClient, verify_tls_version
 
 # Create secure HTTP client
 http_client = SecureHTTPClient(timeout=30, verify_ssl=True)
@@ -846,7 +897,7 @@ http_client.close()
 Generate a secure nonce for anti-replay protection.
 
 ```python
-from agentauth.utils.crypto import generate_secure_nonce
+from a22a.utils.crypto import generate_secure_nonce
 
 nonce = generate_secure_nonce()
 ```
@@ -856,7 +907,7 @@ nonce = generate_secure_nonce()
 Securely wipe sensitive data from memory.
 
 ```python
-from agentauth.utils.crypto import secure_wipe_memory
+from a22a.utils.crypto import secure_wipe_memory
 
 sensitive_data = b"secret_token_data"
 secure_wipe_memory(sensitive_data)
@@ -867,7 +918,7 @@ secure_wipe_memory(sensitive_data)
 Validate cryptographic parameters in JWK.
 
 ```python
-from agentauth.utils.crypto import validate_cryptographic_parameters
+from a22a.utils.crypto import validate_cryptographic_parameters
 
 if validate_cryptographic_parameters(jwk):
     # Use key safely
@@ -909,7 +960,7 @@ python examples/google_cloud_iam_example.py
 
 ### Security Example
 
-See `examples/security_example.py` for a comprehensive demonstration of AgentAuth's security features.
+See `examples/security_example.py` for a comprehensive demonstration of a22a's security features.
 
 #### Running the Security Example
 
@@ -919,7 +970,7 @@ python examples/security_example.py
 
 ### Example Web Sequence
 
-<img width="781" height="1076" alt="agentauth_example_web_sequence" src="examples/websequence/agentauth_example_web_sequence.png" />
+<img width="781" height="1076" alt="a22a_example_web_sequence" src="examples/websequence/a22a_example_web_sequence.png" />
 
 ## 🧪 Testing
 
@@ -933,25 +984,25 @@ python -m unittest discover tests -v
 python tests/run_tests.py
 
 # Run specific test file
-python -m unittest tests.test_agentauth -v
-python -m unittest tests.test_agentauth_security -v
+python -m unittest tests.test_a22a -v
+python -m unittest tests.test_a22a_security -v
 
 # Run with pytest (if installed)
 python -m pytest tests/ -v
 
 # Run with coverage (if pytest-cov is installed)
-python -m pytest tests/ --cov=agentauth
+python -m pytest tests/ --cov=a22a
 
 # Run specific test class
-python -m unittest tests.test_agentauth.TestOAuth2OIDCClient -v
+python -m unittest tests.test_a22a.TestOAuth2OIDCClient -v
 
 # Run specific test method
-python -m unittest tests.test_agentauth.TestOAuth2OIDCClient.test_authenticate_success -v
+python -m unittest tests.test_a22a.TestOAuth2OIDCClient.test_authenticate_success -v
 ```
 
 ### Test Documentation
 
-For comprehensive test documentation, see [`tests/TEST_AGENTAUTH.md`](tests/TEST_AGENTAUTH.md).
+For comprehensive test documentation, see [`tests/TEST_A22A.md`](tests/TEST_A22A.md).
 
 ### Test Coverage
 
@@ -968,10 +1019,10 @@ The comprehensive test suite provides:
 
 ```bash
 # Run core functionality tests only
-python -m unittest tests.test_agentauth -v
+python -m unittest tests.test_a22a -v
 
 # Run security component tests only
-python -m unittest tests.test_agentauth_security -v
+python -m unittest tests.test_a22a_security -v
 
 # Run configuration tests only
 python -m unittest tests.test_config -v
@@ -1133,8 +1184,8 @@ print(f"Average response time: {stats.get('avg_response_time', 'N/A')}ms")
 
 ```bash
 # Clone the repository
-git clone https://github.com/agentauth/agentauth.git
-cd agentauth
+git clone https://github.com/aethercloud-ai/a22a.git
+cd a22a
 
 # Install in development mode
 pip install -e ".[dev]"
@@ -1150,12 +1201,12 @@ pre-commit install
 pytest
 
 # Run with coverage
-pytest --cov=agentauth --cov-report=html
+pytest --cov=a22a --cov-report=html
 
 # Run linting
-flake8 agentauth/
-black agentauth/
-mypy agentauth/
+flake8 src/a22a/
+black src/a22a/
+mypy src/a22a/
 ```
 
 ## 📄 License

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Security Example for AgentAuth Library
+Security Example for a22a Library
 
 This example demonstrates the enhanced security features including:
 - Simple dictionary-based storage
@@ -16,8 +16,8 @@ import logging
 import hashlib
 from datetime import datetime
 
-# Import AgentAuth with security features
-from agentauth import (
+# Import a22a with security features
+from a22a import (
     OAuth2OIDCClient,
     CryptographicAuthenticator,
     SecurityError,
@@ -27,7 +27,7 @@ from agentauth import (
     ClientBuilder,
     SecurityBuilder
 )
-from agentauth.security.authenticator import SecureTokenValidator
+from a22a.security.authenticator import SecureTokenValidator
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -310,7 +310,7 @@ def example_security_best_practices():
 
 def main():
     """Run all security examples."""
-    print("AgentAuth Security Features Demonstration")
+    print("a22a Security Features Demonstration")
     print("=" * 60)
     
     try:

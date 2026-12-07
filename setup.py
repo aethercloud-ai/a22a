@@ -17,7 +17,7 @@ def read_readme():
     if os.path.exists(readme_path):
         with open(readme_path, "r", encoding="utf-8") as f:
             return f.read()
-    return "AgentAuth - OAuth2/OIDC Authentication and JWT Token Validation Library"
+    return "a22a - OAuth2/OIDC Authentication and JWT Token Validation Library"
 
 # Read requirements
 def read_requirements():
@@ -32,20 +32,21 @@ def read_requirements():
     ]
 
 setup(
-    name="agentauth",
+    name="a22a",
     version="0.0.1",
     author="Ron Herardian",
-    author_email="agentauth@aethercloud.net",
+    author_email="a22a@aethercloud.net",
     description="OAuth2/OIDC Authentication and JWT Token Validation Library",
     long_description=read_readme(),
     long_description_content_type="text/markdown",
-    url="https://github.com/agentauth/agentauth",
+    url="https://github.com/aethercloud-ai/a22a",
     project_urls={
-        "Bug Tracker": "https://github.com/agentauth/agentauth/issues",
-        "Documentation": "https://github.com/agentauth/agentauth/docs",
-        "Source Code": "https://github.com/agentauth/agentauth",
+        "Bug Tracker": "https://github.com/aethercloud-ai/a22a/issues",
+        "Documentation": "https://github.com/aethercloud-ai/a22a/docs",
+        "Source Code": "https://github.com/aethercloud-ai/a22a",
     },
-    packages=find_packages(),
+    package_dir={"": "src"},
+    packages=find_packages(where="src"),
     classifiers=[
         "Development Status :: 4 - Beta",
         "Intended Audience :: Developers",
@@ -86,7 +87,7 @@ setup(
     },
     include_package_data=True,
     package_data={
-        "agentauth": ["py.typed"],
+        "a22a": ["py.typed"],
     },
     zip_safe=False,
     keywords=[

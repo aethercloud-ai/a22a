@@ -26,7 +26,7 @@ import os
 import json
 import logging
 from datetime import datetime
-from agentauth import (
+from a22a import (
     OAuth2OIDCClient,
     discover_oidc_config,
     retrieve_jwks,

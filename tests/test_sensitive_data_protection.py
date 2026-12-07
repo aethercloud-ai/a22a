@@ -12,10 +12,10 @@ import json
 from unittest.mock import patch, MagicMock
 from datetime import datetime, timedelta
 
-from agentauth.security.components.audit_logger import SecurityAuditLogger
-from agentauth.security.components.error_handler import SecureErrorHandler
-from agentauth.security.components.input_sanitizer import InputSanitizer
-from agentauth.utils.exceptions import SecurityError
+from a22a.security.components.audit_logger import SecurityAuditLogger
+from a22a.security.components.error_handler import SecureErrorHandler
+from a22a.security.components.input_sanitizer import InputSanitizer
+from a22a.utils.exceptions import SecurityError
 
 
 class TestSensitiveDataProtection(unittest.TestCase):
